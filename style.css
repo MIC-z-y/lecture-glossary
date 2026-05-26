@@ -1,0 +1,855 @@
+/* ── 基础重置 ── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15px;
+  color: #1a1a1a;
+  background: #f5f5f0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* ── 整体布局：左右两栏 ── */
+.layout {
+  display: flex;
+  height: 100vh;
+}
+
+/* ── 左侧边栏 ── */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-header {
+  padding: 20px 16px 12px;
+  border-bottom: 1px solid #313244;
+}
+
+.app-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #cba6f7;
+  margin-bottom: 12px;
+  letter-spacing: 0.02em;
+}
+
+.btn-new-course {
+  width: 100%;
+  padding: 8px 12px;
+  background: #313244;
+  color: #cdd6f4;
+  border: 1px solid #45475a;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.btn-new-course:hover {
+  background: #45475a;
+}
+
+/* 课程列表 */
+.course-list {
+  list-style: none;
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.course-item {
+  padding: 9px 16px;
+  cursor: pointer;
+  font-size: 13px;
+  border-left: 3px solid transparent;
+  transition: background 0.15s;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.course-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.btn-delete-course {
+  background: none;
+  border: none;
+  color: #6c7086;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 0 0 0 8px;
+  line-height: 1;
+  visibility: hidden; /* 平时隐藏，鼠标悬停时显示 */
+}
+
+.course-item:hover .btn-delete-course {
+  visibility: visible;
+}
+
+.course-item:hover {
+  background: #313244;
+}
+
+.course-item.active {
+  background: #313244;
+  border-left-color: #cba6f7;
+  color: #fff;
+}
+
+.course-item.placeholder {
+  color: #6c7086;
+  cursor: default;
+  font-style: italic;
+}
+
+/* 底部设置按钮 */
+.sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid #313244;
+}
+
+.btn-settings {
+  width: 100%;
+  padding: 8px 12px;
+  background: transparent;
+  color: #6c7086;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  text-align: left;
+  border-radius: 6px;
+  transition: background 0.15s, color 0.15s;
+}
+
+.btn-settings:hover {
+  background: #313244;
+  color: #cdd6f4;
+}
+
+/* ── 右侧主区域 ── */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Tab 导航 */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 12px 20px 0;
+  background: #fff;
+  border-bottom: 1px solid #e5e7eb;
+  flex-shrink: 0;
+}
+
+.tab {
+  padding: 9px 18px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: 14px;
+  color: #6c7086;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+}
+
+.tab:hover { color: #1a1a1a; }
+
+.tab.active {
+  color: #7c3aed;
+  border-bottom-color: #7c3aed;
+  font-weight: 600;
+}
+
+/* Tab 内容面板 */
+.tab-panel {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.tab-panel.active { display: flex; }
+
+/* 文档 Tab 工具栏 */
+.doc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+  flex-shrink: 0;
+  gap: 12px;
+}
+
+.doc-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.doc-toolbar-right {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-danger-text {
+  color: #ef4444 !important;
+}
+
+/* 添加文档弹窗：类型选择 */
+.add-doc-choices {
+  display: flex;
+  gap: 12px;
+  padding: 8px 0 4px;
+}
+
+.add-doc-choice {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px 12px;
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 14px;
+  color: #374151;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.add-doc-choice:hover {
+  border-color: #7c3aed;
+  background: #faf5ff;
+}
+
+.choice-icon { font-size: 28px; }
+
+.add-doc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.add-doc-section input[type="text"],
+.add-doc-section textarea {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+}
+
+.add-doc-section input[type="text"]:focus,
+.add-doc-section textarea:focus { border-color: #7c3aed; }
+
+.add-doc-section textarea { resize: vertical; min-height: 120px; }
+
+/* 空状态提示 */
+.empty-state {
+  text-align: center;
+  color: #9ca3af;
+}
+
+.empty-icon {
+  font-size: 48px;
+  margin-bottom: 16px;
+}
+
+.empty-text {
+  font-size: 16px;
+  color: #6b7280;
+  margin-bottom: 8px;
+}
+
+.empty-hint {
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+/* ── M3：设置弹窗 ── */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.open {
+  display: flex;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 10px;
+  width: 420px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-header h2 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: #9ca3af;
+  line-height: 1;
+}
+
+.modal-close:hover {
+  color: #1a1a1a;
+}
+
+.modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.modal-body label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+}
+
+.modal-body input {
+  padding: 9px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: monospace;
+  outline: none;
+}
+
+.modal-body input:focus {
+  border-color: #7c3aed;
+}
+
+.modal-hint {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* PDF 上传失败时的红框提示（语义同 .garbled-warning，但更紧凑，嵌在弹窗里）*/
+.modal-hint.error {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #991b1b;
+  line-height: 1.6;
+  margin-top: 10px;
+}
+.modal-hint.error strong { color: #7f1d1d; }
+
+.modal-footer {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+.btn-test {
+  padding: 8px 16px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-test:hover {
+  background: #e5e7eb;
+}
+
+.btn-save {
+  padding: 8px 16px;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn-save:hover {
+  background: #6d28d9;
+}
+
+.api-result {
+  font-size: 13px;
+  padding: 0 2px;
+  min-height: 18px;
+}
+
+.api-result.success {
+  color: #16a34a;
+}
+
+.api-result.error {
+  color: #dc2626;
+}
+
+/* ── M4/M8 PDF 上传 ── */
+.btn-upload {
+  padding: 9px 18px;
+  background: #7c3aed;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.btn-upload:hover { background: #6d28d9; }
+
+#pdfInput { display: none; }
+
+.extract-stat {
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.btn-analyze {
+  padding: 7px 14px;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.btn-analyze:hover { background: #6d28d9; }
+.btn-analyze:disabled { background: #a78bfa; cursor: not-allowed; }
+
+/* ── M5：术语表（现在在侧栏里，flex:1 撑满剩余高度） ── */
+.terms-area {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.terms-count {
+  font-size: 12px;
+  color: #6b7280;
+  padding: 6px 12px 4px;
+  flex-shrink: 0;
+}
+
+/* 术语表可滚动包裹层 */
+.terms-table-wrap {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+.terms-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.terms-table th {
+  text-align: left;
+  padding: 9px 12px;
+  background: #f3f4f6;
+  border-bottom: 2px solid #e5e7eb;
+  font-weight: 600;
+  color: #374151;
+}
+
+.terms-table th:first-child { width: 40px; color: #9ca3af; }
+.terms-table th:nth-child(2) { width: 180px; }
+.terms-table th:nth-child(3) { width: 35%; }
+/* 第四列（课件原文）占剩余空间，全宽 Tab 下有充足空间 */
+.terms-table th:nth-child(4) { color: #6b7280; font-weight: 500; }
+
+.terms-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  vertical-align: top;
+  color: #1a1a1a;
+}
+
+.terms-table td:first-child { color: #9ca3af; font-size: 12px; }
+.terms-table td:nth-child(2) { font-weight: 500; font-family: monospace; }
+
+.td-context {
+  font-size: 12px;
+  color: #6b7280;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.term-source {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  color: #a78bfa;
+  margin-top: 2px;
+  cursor: default;
+  max-width: 160px; /* 容器宽度，两个 span 共享 */
+}
+
+/* 文件名：允许被截断 */
+.term-source-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0; /* flex 子元素必须设为 0 才能收缩 */
+}
+
+/* (+N)：绝不截断，始终完整显示 */
+.term-source-count {
+  flex-shrink: 0;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+/* ── M6：编辑、删除、添加 ── */
+
+/* # 列：数字和删除按钮叠放 */
+.td-num {
+  position: relative;
+  white-space: nowrap;
+}
+
+.btn-delete-term {
+  display: none;
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: #ef4444;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  padding: 0 2px;
+}
+
+tr:hover .btn-delete-term { display: block; }
+tr:hover .td-num span { visibility: hidden; }
+
+/* 解释列：悬停提示可点击 */
+.td-editable {
+  cursor: text;
+}
+.td-editable:hover {
+  background: #faf5ff;
+  outline: 1px dashed #c4b5fd;
+  outline-offset: -2px;
+}
+
+/* contenteditable 激活时的样式 */
+td[contenteditable="true"] {
+  outline: 1px solid #7c3aed;
+  outline-offset: -2px;
+  border-radius: 3px;
+  background: #faf5ff;
+  cursor: text;
+  white-space: pre-wrap;
+}
+
+/* 底部添加行 */
+.tr-add {
+  background: #f9fafb;
+}
+
+.tr-add td {
+  color: #9ca3af;
+  font-size: 13px;
+  border-bottom: none;
+}
+
+.add-input {
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  font-size: 13px;
+  font-family: inherit;
+  background: transparent;
+  color: #374151;
+  outline: none;
+}
+
+.add-input:focus {
+  border-color: #7c3aed;
+  background: #fff;
+}
+
+.add-input::placeholder {
+  color: #c4b5fd;
+}
+
+.terms-table tr:hover td { background: #faf5ff; }
+
+/* ── M7：转录稿高亮面板 ── */
+
+/* 转录稿面板用自己的内部滚动，工具栏固定在顶部 */
+#panel-transcript.active {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  gap: 0;
+  overflow: hidden;
+}
+
+.transcript-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  background: #fff;
+  flex-shrink: 0;
+}
+
+.transcript-status {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.transcript-select,
+.rename-input {
+  padding: 5px 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 13px;
+  color: #374151;
+  background: #fff;
+  cursor: pointer;
+  max-width: 200px;
+}
+
+/* 下拉框右侧给原生箭头留空隙，避免长标题截断的省略号紧贴箭头 */
+.transcript-select {
+  padding-right: 28px;
+  text-overflow: ellipsis;
+}
+
+.rename-input {
+  cursor: text;
+  border-color: #7c3aed;
+  outline: none;
+}
+
+.transcript-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.btn-secondary {
+  padding: 6px 14px;
+  background: #f3f4f6;
+  color: #374151;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-secondary:hover { background: #e5e7eb; }
+
+/* 高亮展示区：填满剩余高度并可独立滚动 */
+.transcript-display {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 32px;
+  font-size: 15px;
+  line-height: 1.9;
+  color: #1a1a1a;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* 空状态提示居中 */
+.transcript-empty-hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  text-align: center;
+  color: #9ca3af;
+}
+
+/* 编辑模式 textarea */
+.transcript-editor {
+  display: none;
+  flex: 1;
+  min-height: 0;
+  padding: 28px 32px;
+  font-size: 15px;
+  line-height: 1.9;
+  font-family: inherit;
+  color: #1a1a1a;
+  border: none;
+  resize: none;
+  outline: none;
+}
+
+/* 高亮标记：首次出现（醒目黄色背景） */
+mark.highlight-term {
+  background: #fef08a;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 2px;
+  cursor: help;
+  font-style: normal;
+}
+
+mark.highlight-term:hover { background: #fde047; }
+
+/* 后续出现（淡化：去掉背景，改用细下划线，频率信号保留） */
+mark.highlight-term-faded {
+  background: transparent;
+  border-bottom: 1.5px solid #fbbf24;
+  border-radius: 0;
+  padding-bottom: 1px;
+}
+
+mark.highlight-term-faded:hover { background: #fef9c3; }
+
+mark.highlight-term:hover {
+  background: #fde047;
+}
+
+/* ── M9：划词翻译气泡 ── */
+.translate-popup {
+  position: fixed;
+  z-index: 1000;
+  max-width: 320px;
+  min-width: 140px;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.3);
+  pointer-events: auto; /* 气泡内部可点击（长文本按钮需要） */
+}
+
+.translate-loading {
+  color: #6c7086;
+  font-size: 13px;
+  font-style: italic;
+}
+
+.translate-long-warning {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 10px;
+}
+
+.btn-translate-long {
+  padding: 6px 14px;
+  background: #7c3aed;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+.btn-translate-long:hover { background: #6d28d9; }
+
+/* 悬停 tooltip */
+.highlight-tooltip {
+  display: none;
+  position: fixed;
+  z-index: 999;
+  max-width: 320px;
+  background: #1e1e2e;
+  color: #cdd6f4;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.6;
+  pointer-events: none;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+
+.tooltip-term {
+  font-weight: 600;
+  color: #cba6f7;
+  margin-bottom: 4px;
+}
+
+/* 乱码警告条 */
+.garbled-warning {
+  background: #fef2f2;
+  border: 1px solid #fca5a5;
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #991b1b;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.garbled-warning strong { color: #7f1d1d; }
+
+/* 无术语提示 */
+.transcript-no-terms {
+  background: #fef9c3;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-size: 13px;
+  color: #92400e;
+  margin-bottom: 16px;
+}

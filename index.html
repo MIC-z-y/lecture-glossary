@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课堂术语助手</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+
+  <!-- 整体分为左侧边栏 + 右侧主区域 -->
+  <div class="layout">
+
+    <!-- 左侧：课程列表 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <h1 class="app-title">术语助手</h1>
+        <button class="btn-new-course" id="btnNewCourse">+ 新建课程</button>
+      </div>
+      <ul class="course-list" id="courseList">
+        <!-- 由 app.js 动态填充 -->
+      </ul>
+      <div class="sidebar-footer">
+        <button class="btn-settings" id="btnSettings">⚙ 设置 API Key</button>
+      </div>
+    </aside>
+
+    <!-- 右侧：主区域 -->
+    <main class="main">
+
+      <!-- Tab 导航 -->
+      <nav class="tabs">
+        <button class="tab active" data-tab="docs">📄 文档</button>
+        <button class="tab" data-tab="terms">📋 术语表</button>
+      </nav>
+
+      <!-- Tab 1：文档 -->
+      <section class="tab-panel active" id="panel-docs">
+
+        <!-- 文档工具栏 -->
+        <div class="doc-toolbar">
+          <div class="doc-toolbar-left">
+            <select class="transcript-select" id="transcriptSelect"></select>
+            <button class="btn-secondary" id="btnAddDocument">＋ 添加</button>
+            <button class="btn-secondary" id="btnRenameTranscript">✎ 改名</button>
+            <button class="btn-secondary btn-danger-text" id="btnDeleteDocument" title="删除当前文档">🗑</button>
+            <span class="transcript-status" id="transcriptStatus"></span>
+            <span class="extract-stat" id="extractStat"></span>
+          </div>
+          <div class="doc-toolbar-right">
+            <button class="btn-analyze btn-secondary" id="btnAnalyze" style="display:none">✨ 提取术语</button>
+            <button class="btn-secondary" id="btnRehighlight">🔄 重新高亮</button>
+            <button class="btn-secondary" id="btnEditTranscript">✏️ 编辑</button>
+          </div>
+        </div>
+
+        <!-- 阅读区 -->
+        <div class="transcript-display" id="transcriptDisplay"></div>
+        <textarea class="transcript-editor" id="transcriptEditor"
+          placeholder="在此粘贴或编辑文字…"></textarea>
+
+      </section>
+
+      <!-- Tab 2：术语表（全宽，3 列充分展开） -->
+      <section class="tab-panel" id="panel-terms">
+        <div class="terms-area" id="termsArea">
+          <p class="terms-count" id="termsCount"></p>
+          <div class="terms-table-wrap">
+            <table class="terms-table">
+              <thead>
+                <tr><th>#</th><th>术语</th><th>中文解释</th><th>课件原文</th></tr>
+              </thead>
+              <tbody id="termsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 添加文档弹窗 -->
+  <div class="modal-overlay" id="addDocModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>添加文档</h2>
+        <button class="modal-close" id="btnCloseAddDoc">×</button>
+      </div>
+      <!-- 选择类型 -->
+      <div class="add-doc-choices" id="addDocChoices">
+        <button class="add-doc-choice" id="btnChoosePdf">
+          <span class="choice-icon">📄</span>
+          <span>上传 PDF</span>
+        </button>
+        <button class="add-doc-choice" id="btnChooseText">
+          <span class="choice-icon">📝</span>
+          <span>粘贴文字</span>
+        </button>
+      </div>
+      <!-- PDF 上传区（选 PDF 后显示） -->
+      <div class="add-doc-section" id="addDocPdfArea" style="display:none">
+        <label for="pdfInput" class="btn-upload" style="display:inline-block">选择 PDF 文件</label>
+        <input type="file" id="pdfInput" accept=".pdf">
+        <p class="modal-hint" style="margin-top:8px">支持数字原生 PDF（Word / PPT 导出的那种）</p>
+        <p class="modal-hint" style="margin-top:4px">
+          <strong>关于复杂排版：</strong>目录页、多栏论文、密集表格的文字顺序可能混乱——
+          这是 PDF 格式的固有限制，不是工具问题。术语提取核心功能不受影响（AI 能从乱序文字中识别术语）。
+        </p>
+        <p class="modal-hint" id="pdfUploadStatus"></p>
+      </div>
+      <!-- 粘贴文字区（选文字后显示） -->
+      <div class="add-doc-section" id="addDocTextArea" style="display:none">
+        <label style="font-size:13px;font-weight:500;color:#374151">文档名称</label>
+        <input type="text" id="newDocName" placeholder="如：Lecture 3 - FDI Overview">
+        <label style="font-size:13px;font-weight:500;color:#374151;margin-top:8px">文字内容</label>
+        <textarea id="newDocContent" placeholder="在此粘贴转录稿或其他文字…" rows="6"></textarea>
+        <div style="display:flex;justify-content:flex-end;margin-top:12px">
+          <button class="btn-save" id="btnConfirmAddText">添加</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- M3：设置弹窗 -->
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>设置 API Key</h2>
+        <button class="modal-close" id="btnCloseModal">×</button>
+      </div>
+      <div class="modal-body">
+        <label for="apiKeyInput">DeepSeek API Key</label>
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="sk-xxxxxxxxxxxxxxxx"
+          autocomplete="off"
+        />
+        <p class="modal-hint">Key 只保存在你的浏览器里，不会上传到任何服务器。</p>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-test" id="btnTestApi">测试连接</button>
+        <button class="btn-save" id="btnSaveKey">保存</button>
+      </div>
+      <div class="api-result" id="apiResult"></div>
+    </div>
+  </div>
+
+  <!-- M7：悬停 tooltip（全局唯一，由 JS 控制位置） -->
+  <div class="highlight-tooltip" id="highlightTooltip"></div>
+
+  <!-- M9：划词翻译气泡（独立于 highlightTooltip） -->
+  <div class="translate-popup" id="translatePopup" style="display:none">
+    <div id="translateContent"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
